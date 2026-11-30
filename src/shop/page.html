@@ -65,7 +65,18 @@
   .aisle { font-size: 19px; font-weight: 750; color: var(--aisle); font-variation-settings: "wdth" 88; }
   .stop.done .aisle { color: var(--muted); text-decoration: line-through; }
 
-  .item { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 4px 10px; padding: 11px 16px; border-top: 1px solid var(--rule); align-items: start; }
+  .item { display: grid; grid-template-columns: 34px 56px minmax(0, 1fr) auto; gap: 4px 10px; padding: 11px 16px; border-top: 1px solid var(--rule); align-items: start; }
+  /* The store's own photo, so Sam knows the item on the shelf (2026-11-30). */
+  .thumb { width: 56px; height: 56px; padding: 0; border: 1px solid var(--rule); border-radius: 10px; background: #fff; overflow: hidden; cursor: zoom-in; }
+  .thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .thumb.none { background: var(--sunk); cursor: default; }
+  .item.got .thumb { opacity: .45; }
+  .zoom { position: fixed; inset: 0; z-index: 10; background: rgba(0, 0, 0, .82); display: flex; flex-direction: column;
+          align-items: center; justify-content: center; padding: max(20px, env(safe-area-inset-top)) 18px max(20px, env(safe-area-inset-bottom)); }
+  .zoom[hidden] { display: none; }
+  .zoom img { max-width: 100%; max-height: 78vh; object-fit: contain; background: #fff; border-radius: 14px; }
+  .zoom p { color: #fff; font-weight: 650; text-align: center; margin: 14px 0 0; max-width: 520px; }
+  .zoom small { color: #c9cfc6; font-size: 13px; }
   .item:first-of-type { border-top: 0; }
   .check { width: 28px; height: 28px; border-radius: 8px; border: 2px solid var(--rule); background: transparent; padding: 0; margin-top: 1px; }
   .item.got .check { background: var(--go); border-color: var(--go); }
@@ -75,10 +86,10 @@
   .meta { font-size: 13px; color: var(--muted); }
   .price { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .price small { display: block; font-weight: 400; font-size: 12px; color: var(--muted); }
-  .why { grid-column: 2 / 4; font-size: 13px; color: var(--muted); }
+  .why { grid-column: 3 / 5; font-size: 13px; color: var(--muted); }
   .why b { color: var(--ink); font-weight: 600; }
-  .swap { grid-column: 2 / 4; font-size: 13px; background: var(--warn-bg); color: var(--warn); border-radius: 8px; padding: 6px 9px; }
-  .stock-out { grid-column: 2 / 4; font-size: 13px; background: var(--out-bg); color: var(--out); border-radius: 8px; padding: 6px 9px; font-weight: 600; }
+  .swap { grid-column: 3 / 5; font-size: 13px; background: var(--warn-bg); color: var(--warn); border-radius: 8px; padding: 6px 9px; }
+  .stock-out { grid-column: 3 / 5; font-size: 13px; background: var(--out-bg); color: var(--out); border-radius: 8px; padding: 6px 9px; font-weight: 600; }
   .item a { color: inherit; }
   body.hide-got .item.got { display: none; }
   body.hide-got .stop.done { display: none; }
@@ -98,6 +109,7 @@
 </head>
 <body>
 <main id="app"><p class="empty">Loading the plan...</p></main>
+<div class="zoom" id="zoom" hidden role="dialog" aria-label="Product photo"><img alt=""><p></p></div>
 <script>
 (() => {
   const app = document.getElementById("app");
@@ -120,8 +132,11 @@
     if (it.in_stock === false) extra += `<div class="stock-out">Shows out of stock online${it.swap ? ": take the swap" : ""}</div>`;
     if (it.swap) extra += `<div class="swap">If it's not there: ${esc(it.swap.name)}${it.swap.aisle ? ", " + esc(it.swap.aisle) : ""}${it.swap.price ? " (" + money(it.swap.price) + ")" : ""}</div>`;
     if (it.note) extra += `<div class="why">${esc(it.note)}</div>`;
+    const thumb = it.image
+      ? `<button class="thumb" data-full="${esc(it.image_large || it.image)}" data-name="${esc(it.name)}" data-where="${esc(it.aisle || "")}" aria-label="Photo of ${esc(it.name)}"><img src="${esc(it.image)}" alt="" loading="lazy"></button>`
+      : `<span class="thumb none" aria-hidden="true"></span>`;
     return `<div class="item${got[it.id] ? " got" : ""}" data-id="${esc(it.id)}">
-      <button class="check" aria-label="Got ${esc(it.name)}" aria-pressed="${got[it.id] ? "true" : "false"}"></button>
+      <button class="check" aria-label="Got ${esc(it.name)}" aria-pressed="${got[it.id] ? "true" : "false"}"></button>${thumb}
       <div><div class="name">${name}</div>${bits ? `<div class="meta">${bits}</div>` : ""}</div>
       <div class="price">${line}${qty ? `<small>${esc(qty)}</small>` : ""}</div>${extra}</div>`;
   }
@@ -177,6 +192,14 @@
     app.addEventListener("click", (e) => {
       const t = e.target;
       if (t.closest("a")) return;
+      const thumb = t.closest(".thumb[data-full]");
+      if (thumb) {
+        const zoom = document.getElementById("zoom");
+        zoom.querySelector("img").src = thumb.dataset.full;
+        zoom.querySelector("p").innerHTML = esc(thumb.dataset.name) + (thumb.dataset.where ? "<br><small>" + esc(thumb.dataset.where) + "</small>" : "");
+        zoom.hidden = false;
+        return;
+      }
       const row = t.closest(".item");
       if (row && (t.closest(".check") || t.closest(".name"))) {
         const id = row.dataset.id;
@@ -205,6 +228,10 @@
     });
     update();
   }
+
+  const zoom = document.getElementById("zoom");
+  zoom.addEventListener("click", () => { zoom.hidden = true; zoom.querySelector("img").removeAttribute("src"); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") zoom.hidden = true; });
 
   fetch(location.pathname.replace(/\/$/, "") + "/data", { cache: "no-store" })
     .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
