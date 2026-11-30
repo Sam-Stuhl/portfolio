@@ -3,7 +3,9 @@
 Whatever `samstuhl.com` serves. Today that is the résumé at `/resume`, plus
 the PDF at `/resume.pdf`; ATLAS's Google consent pages at `/atlas` and
 `/privacy` (`src/pages.ts`); and Sam's private Today dashboard at
-`/today/<key>` (`src/today/`). The portfolio site itself does not exist yet
+`/today/<key>` (`src/today/`); and Sam's in-store shopping plans at
+`/shop/<plan key>` (`src/shop/`), pushed by ATLAS's shopping assistant, one page per
+trip, each under its own random key and deleted after 7 days (at most 30). The portfolio site itself does not exist yet
 and is deliberately not designed here.
 
 A Cloudflare Worker, TypeScript, no framework. `npm run dev` builds and serves

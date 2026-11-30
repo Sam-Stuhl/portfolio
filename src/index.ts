@@ -16,8 +16,10 @@ import faviconPng from "./favicon-32.png";
 import appleTouchIcon from "./apple-touch-icon.png";
 import { ATLAS_HTML, PRIVACY_HTML } from "./pages";
 import { today, type TodayEnv } from "./today/route";
+import { shop, type ShopEnv } from "./shop/route";
 
 export { TodayStore } from "./today/route";
+export { ShopStore } from "./shop/route";
 
 const PDF_FILENAME = "Samuel-Stuhl-Resume.pdf";
 const CACHE = "public, max-age=300, must-revalidate";
@@ -50,13 +52,18 @@ function send(request: Request, body: BodyInit, etag: string, headers: HeadersIn
 }
 
 export default {
-  async fetch(request: Request, env: TodayEnv): Promise<Response> {
+  async fetch(request: Request, env: TodayEnv & ShopEnv): Promise<Response> {
     const { pathname } = new URL(request.url);
 
     // Sam's Today dashboard, pushed here by ATLAS (src/today/route.ts). It
     // answers only its own keys and 404s everything else under /today.
     const dashboard = await today(request, env, pathname);
     if (dashboard) return dashboard;
+
+    // Shopping plans, one page per trip, pushed by ATLAS's shopping assistant
+    // (src/shop/route.ts). Each answers only its own key.
+    const plan = await shop(request, env, pathname);
+    if (plan) return plan;
 
     if (request.method !== "GET" && request.method !== "HEAD") {
       return new Response("method not allowed\n", {
@@ -104,4 +111,4 @@ export default {
       headers: { "content-type": "text/plain; charset=utf-8" },
     });
   },
-} satisfies ExportedHandler<TodayEnv>;
+} satisfies ExportedHandler<TodayEnv & ShopEnv>;
