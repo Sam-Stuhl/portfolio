@@ -98,7 +98,7 @@ const CSP = [
   "style-src 'unsafe-inline' https://fonts.googleapis.com",
   "font-src https://fonts.gstatic.com",
   "connect-src 'self'",
-  "img-src 'self' data: https://images.cdn.shoprite.com https://storage.googleapis.com https://i5.walmartimages.com https://target.scene7.com https://m.media-amazon.com",
+  "img-src 'self' data: https://images.cdn.shoprite.com https://assets.wakefern.com https://storage.googleapis.com https://i5.walmartimages.com https://target.scene7.com https://m.media-amazon.com",
   "base-uri 'none'",
   "form-action 'none'",
 ].join("; ");
