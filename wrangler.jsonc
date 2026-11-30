@@ -19,8 +19,17 @@
 
   // The Today dashboard's latest snapshot (src/today/route.ts). SQLite-backed,
   // which the free plan allows.
-  "durable_objects": { "bindings": [{ "name": "TODAY", "class_name": "TodayStore" }] },
-  "migrations": [{ "tag": "today-v1", "new_sqlite_classes": ["TodayStore"] }],
+  // Shopping plans (src/shop/route.ts), one object holding every live plan.
+  "durable_objects": {
+    "bindings": [
+      { "name": "TODAY", "class_name": "TodayStore" },
+      { "name": "SHOP", "class_name": "ShopStore" }
+    ]
+  },
+  "migrations": [
+    { "tag": "today-v1", "new_sqlite_classes": ["TodayStore"] },
+    { "tag": "shop-v1", "new_sqlite_classes": ["ShopStore"] }
+  ],
 
   // SHA-256 of the two keys ATLAS made on the mini (python -m atlas.today
   // hashes). Hashes, not keys: safe in a public repository.
