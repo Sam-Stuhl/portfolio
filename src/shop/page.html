@@ -122,7 +122,7 @@
   const keep = () => { try { localStorage.setItem(saved, JSON.stringify(got)); } catch {} };
 
   function itemRow(it) {
-    const qty = it.qty && it.qty !== 1 ? `${it.qty} x ${money(it.each)}` : "";
+    const qty = it.qty && it.qty !== 1 ? (money(it.each) ? `${it.qty} x ${money(it.each)}` : `Qty ${it.qty}`) : "";
     const line = typeof it.line === "number" ? money(it.line) : (it.price ? esc(it.price) : "");
     const bits = [it.brand, it.size, it.unit_price].filter(Boolean).map(esc).join(" · ");
     const name = it.url ? `<a href="${esc(it.url)}" rel="noreferrer" target="_blank">${esc(it.name)}</a>` : esc(it.name);
@@ -168,7 +168,7 @@
         ${stops.map((s, i) => `<div class="stop" data-stop="${i}">
           <div class="stop-head"><span class="aisle">${esc(s.aisle)}</span><span class="stop-n">Stop ${i + 1} of ${stops.length}</span></div>
           ${(s.items || []).map(itemRow).join("")}</div>`).join("")}
-        ${plan.online && plan.online.length ? `<div class="stop"><div class="stop-head"><span class="aisle">Online</span></div>${plan.online.map(itemRow).join("")}</div>` : ""}
+        ${plan.online && plan.online.length ? `<div class="stop" data-stop="online"><div class="stop-head"><span class="aisle">Online</span></div>${plan.online.map(itemRow).join("")}</div>` : ""}
       </section>
       <section id="tab-why" hidden>
         ${plan.summary ? `<div class="summary">${esc(plan.summary)}</div>` : ""}
@@ -185,7 +185,7 @@
       document.getElementById("got-line").textContent = `${n} of ${all.length} in cart${spent ? ", " + money(spent) : ""}`;
       document.getElementById("got-bar").style.width = all.length ? (100 * n / all.length) + "%" : "0";
       document.querySelectorAll(".stop[data-stop]").forEach((el) => {
-        const s = stops[+el.dataset.stop];
+        const s = el.dataset.stop === "online" ? { items: plan.online } : stops[+el.dataset.stop];
         el.classList.toggle("done", (s.items || []).length > 0 && (s.items || []).every((it) => got[it.id]));
       });
     };
@@ -236,7 +236,11 @@
   fetch(location.pathname.replace(/\/$/, "") + "/data", { cache: "no-store" })
     .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
     .then(render)
-    .catch(() => { app.innerHTML = `<p class="empty">This plan is gone or the link is wrong.</p>`; });
+    .catch((status) => {
+      app.innerHTML = status === 404
+        ? `<p class="empty">This plan is gone or the link is wrong.</p>`
+        : `<p class="empty">Couldn't load the plan. Check your signal and reload.</p>`;
+    });
 })();
 </script>
 </body>
