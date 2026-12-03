@@ -122,7 +122,7 @@
   const keep = () => { try { localStorage.setItem(saved, JSON.stringify(got)); } catch {} };
 
   function itemRow(it) {
-    const qty = it.qty && it.qty !== 1 ? `${it.qty} x ${money(it.each)}` : "";
+    const qty = it.qty && it.qty !== 1 ? (money(it.each) ? `${it.qty} x ${money(it.each)}` : `Qty ${it.qty}`) : "";
     const line = typeof it.line === "number" ? money(it.line) : (it.price ? esc(it.price) : "");
     const bits = [it.brand, it.size, it.unit_price].filter(Boolean).map(esc).join(" · ");
     const name = it.url ? `<a href="${esc(it.url)}" rel="noreferrer" target="_blank">${esc(it.name)}</a>` : esc(it.name);
