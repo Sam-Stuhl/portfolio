@@ -56,3 +56,13 @@ test("an unpriced item bought more than once shows its quantity, not a dangling 
   assert.doesNotMatch(shown, /3 x (?!\$)/);
   assert.match(shown, /Bananas \$0\.60 3 x \$0\.20/);
 });
+
+test("a fully checked Online card hides with the rest (#17)", async () => {
+  const plan = { title: "Trip", total: 1, stops: [{ aisle: "Aisle 1", items: [{ id: "i1", name: "Rice", line: 1 }] }],
+    online: [{ id: "i1001", name: "Saffron", line: 9.99 }] };
+  const { app, stops } = await load(ok(plan), { i1001: true });
+  assert.match(app.innerHTML, /data-stop="online"/);
+  const online = stops.find((s) => s.dataset.stop === "online");
+  assert.ok(online.classList.contains("done"), "the Online card is done");
+  assert.ok(!stops.find((s) => s.dataset.stop === "0").classList.contains("done"), "Aisle 1 is not");
+});
