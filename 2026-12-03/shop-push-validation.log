@@ -1,0 +1,8 @@
+$ POST /shop/push body: null
+TypeError: Cannot read properties of null (reading 'key')
+    at shop (file:///Users/sam/repos/portfolio-qa-local/src/shop/route.ts:133:21)
+
+$ POST /shop/push body: {"key":"<valid>","plan":[1,2]}
+{"expires":"2026-12-10T06:35:56.618Z"} [201]
+$ GET /shop/<key>/data
+{"0":1,"1":2,"expires":"2026-12-10T06:35:56.618Z"}
