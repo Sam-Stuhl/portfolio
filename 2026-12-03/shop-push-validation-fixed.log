@@ -1,0 +1,6 @@
+$ POST /shop/push body: null
+not an object
+ [400]
+$ POST /shop/push body: {"key":"<valid>","plan":[1,2]}
+no plan
+ [400]
