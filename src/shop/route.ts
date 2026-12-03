@@ -130,13 +130,14 @@ export async function shop(request: Request, env: ShopEnv, pathname: string): Pr
     } catch {
       return new Response("not json\n", { status: 400 });
     }
+    if (!body || typeof body !== "object" || Array.isArray(body)) return new Response("not an object\n", { status: 400 });
     if (typeof body.key !== "string" || !KEY.test(body.key)) return new Response("bad key\n", { status: 400 });
     const id = await sha256(body.key);
     if (body.delete === true) {
       await store(env).remove(id);
       return new Response(null, { status: 204 });
     }
-    if (!body.plan || typeof body.plan !== "object") return new Response("no plan\n", { status: 400 });
+    if (!body.plan || typeof body.plan !== "object" || Array.isArray(body.plan)) return new Response("no plan\n", { status: 400 });
     const now = Date.now();
     const asked = typeof body.expires === "string" ? Date.parse(body.expires) : NaN;
     const expires = Number.isFinite(asked) ? Math.min(Math.max(asked, now + 60_000), now + MAX_LIFE_MS) : now + DEFAULT_LIFE_MS;

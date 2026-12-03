@@ -77,3 +77,9 @@ test("a plan can be deleted, and expiry is capped at 30 days", { skip }, async (
   assert.equal((await push({ key, delete: true })).status, 204);
   assert.equal((await worker.fetch(`/shop/${key}/data`)).status, 404);
 });
+
+test("a push that is not an object, or whose plan is a list, is refused (#18)", { skip }, async () => {
+  assert.equal((await push(null)).status, 400);
+  assert.equal((await push([1, 2])).status, 400);
+  assert.equal((await push({ key: newKey(), plan: [1, 2] })).status, 400);
+});
