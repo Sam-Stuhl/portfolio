@@ -66,3 +66,14 @@ test("a fully checked Online card hides with the rest (#17)", async () => {
   assert.ok(online.classList.contains("done"), "the Online card is done");
   assert.ok(!stops.find((s) => s.dataset.stop === "0").classList.contains("done"), "Aisle 1 is not");
 });
+
+test("a plan that is gone says so; a failed load says to reload (#15)", async () => {
+  const gone = await load({ ok: false, status: 404, json: async () => ({}) });
+  assert.match(gone.app.innerHTML, /gone or the link is wrong/);
+
+  for (const answer of [{ ok: false, status: 502, json: async () => ({}) }, new TypeError("Failed to fetch")]) {
+    const { app } = await load(answer);
+    assert.doesNotMatch(app.innerHTML, /gone/);
+    assert.match(app.innerHTML, /Couldn't load the plan/);
+  }
+});

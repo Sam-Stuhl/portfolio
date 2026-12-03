@@ -236,7 +236,11 @@
   fetch(location.pathname.replace(/\/$/, "") + "/data", { cache: "no-store" })
     .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
     .then(render)
-    .catch(() => { app.innerHTML = `<p class="empty">This plan is gone or the link is wrong.</p>`; });
+    .catch((status) => {
+      app.innerHTML = status === 404
+        ? `<p class="empty">This plan is gone or the link is wrong.</p>`
+        : `<p class="empty">Couldn't load the plan. Check your signal and reload.</p>`;
+    });
 })();
 </script>
 </body>
