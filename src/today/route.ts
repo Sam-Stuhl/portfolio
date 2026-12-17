@@ -83,10 +83,15 @@ export async function today(request: Request, env: TodayEnv, pathname: string): 
     if (!same(await sha256(key), env.TODAY_PUSH_HASH)) return notFound();
     const body = await request.text();
     if (body.length > MAX_SNAPSHOT) return new Response("too large\n", { status: 413 });
+    let snapshot: unknown;
     try {
-      JSON.parse(body);
+      snapshot = JSON.parse(body);
     } catch {
       return new Response("not json\n", { status: 400 });
+    }
+    // The page reads fields off it, so anything but an object leaves it blank (#23).
+    if (!snapshot || typeof snapshot !== "object" || Array.isArray(snapshot)) {
+      return new Response("not an object\n", { status: 400 });
     }
     await store(env).write(body);
     return new Response(null, { status: 204 });

@@ -109,6 +109,32 @@ const notFound = () =>
 // A plan key: 43 url-safe base64 characters (32 random bytes), nothing else.
 const KEY = /^[A-Za-z0-9_-]{32,64}$/;
 
+const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
+
+/**
+ * Why the page could not draw this plan, or null when it can. The shape is the
+ * one atlas/shopping/plan.py's build() makes: a stops list whose stops hold an
+ * items list, optional online and meals lists, and at least one item. A plan
+ * the page would throw on is refused here, so ATLAS hears about it instead of
+ * Sam's phone saying to check his signal (#23).
+ */
+function unplannable(plan: Record<string, unknown>): string | null {
+  if (!Array.isArray(plan.stops)) return "stops is not a list";
+  for (const key of ["online", "meals"]) {
+    if (plan[key] !== undefined && !Array.isArray(plan[key])) return `${key} is not a list`;
+  }
+  const items: unknown[] = [];
+  for (const stop of plan.stops) {
+    if (!isObject(stop) || !Array.isArray(stop.items)) return "a stop has no items list";
+    items.push(...stop.items);
+  }
+  items.push(...((plan.online as unknown[] | undefined) ?? []));
+  if (!items.length) return "no items";
+  if (!items.every(isObject)) return "an item is not an object";
+  if (!((plan.meals as unknown[] | undefined) ?? []).every(isObject)) return "a meal is not an object";
+  return null;
+}
+
 function store(env: ShopEnv) {
   return env.SHOP.get(env.SHOP.idFromName("sam"));
 }
@@ -138,6 +164,8 @@ export async function shop(request: Request, env: ShopEnv, pathname: string): Pr
       return new Response(null, { status: 204 });
     }
     if (!body.plan || typeof body.plan !== "object" || Array.isArray(body.plan)) return new Response("no plan\n", { status: 400 });
+    const problem = unplannable(body.plan as Record<string, unknown>);
+    if (problem) return new Response(`${problem}\n`, { status: 400 });
     const now = Date.now();
     const asked = typeof body.expires === "string" ? Date.parse(body.expires) : NaN;
     const expires = Number.isFinite(asked) ? Math.min(Math.max(asked, now + 60_000), now + MAX_LIFE_MS) : now + DEFAULT_LIFE_MS;
