@@ -77,3 +77,34 @@ test("a plan that is gone says so; a failed load says to reload (#15)", async ()
     assert.match(app.innerHTML, /Couldn't load the plan/);
   }
 });
+
+test("a store photo that fails to load becomes the plain no-photo tile (#22)", async () => {
+  const listeners = {};
+  const app = el({ addEventListener: (type, fn, capture) => { listeners[type + (capture ? ":capture" : "")] = fn; } });
+  const document = {
+    title: "", body: el(), addEventListener() {},
+    getElementById: (id) => (id === "app" ? app : el()),
+    querySelectorAll: () => [],
+    createElement: (tag) => { const attrs = {}; return { tag, className: "", attrs, setAttribute: (k, v) => { attrs[k] = v; } }; },
+  };
+  const plan = { title: "Trip", stops: [{ aisle: "Produce", items: [{ id: "i1", name: "Bananas", image: "https://images.cdn.shoprite.com/gone.jpg" }] }] };
+  new Function("document", "location", "fetch", "localStorage", script)(
+    document, { pathname: "/shop/key" }, async () => ok(plan), { getItem: () => "{}", setItem() {} });
+  await new Promise((resolve) => setTimeout(resolve, 0));
+
+  const onError = listeners["error:capture"];
+  assert.ok(onError, "the page listens for image errors (they do not bubble, so on capture)");
+  let replaced = null;
+  const thumb = { replaceWith: (node) => { replaced = node; } };
+  onError({ target: { tagName: "IMG", closest: (sel) => (sel === ".thumb" ? thumb : null) } });
+  assert.ok(replaced, "the photo button is swapped out");
+  assert.equal(replaced.tag, "span");
+  assert.equal(replaced.className, "thumb none");
+  assert.equal(replaced.attrs["aria-hidden"], "true");
+
+  // An error from anything that is not a thumbnail photo is left alone.
+  replaced = null;
+  onError({ target: { tagName: "IMG", closest: () => null } });
+  onError({ target: { tagName: "SCRIPT", closest: () => thumb } });
+  assert.equal(replaced, null);
+});
