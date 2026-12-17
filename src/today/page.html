@@ -438,6 +438,9 @@
       <details><summary>Read all of it</summary><div class="brief-body">${b.html}</div></details>`;
   }
 
+  // When the dashboard on screen was made, so a failed refresh can say how old it is.
+  let shown = null;
+
   async function load() {
     const now = new Date();
     let data;
@@ -446,9 +449,14 @@
       if (!res.ok) throw new Error(String(res.status));
       data = await res.json();
     } catch (err) {
-      $("stale").innerHTML = '<div class="stale">ATLAS has not sent today\'s dashboard yet. It updates every five minutes from the mini.</div>';
+      // Only a 404 means ATLAS has not sent one; anything else is this phone's
+      // connection or the Worker, and what is on screen stays (#20).
+      $("stale").innerHTML = err.message === "404"
+        ? '<div class="stale">ATLAS has not sent today\'s dashboard yet. It updates every five minutes from the mini.</div>'
+        : `<div class="stale">Couldn't reach samstuhl.com. ${shown ? `Showing the dashboard from ${esc(clock(shown))}.` : "Check your signal and refresh."}</div>`;
       return;
     }
+    shown = new Date(data.generated_at);
     TZ = data.tz || TZ;
     const age = inMinutes(now - new Date(data.generated_at));
     $("stale").innerHTML = age > 20 ? `<div class="stale">Last updated ${span(age)} ago. The Mac mini may be offline, so this may be out of date.</div>` : "";
