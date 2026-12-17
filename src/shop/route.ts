@@ -131,7 +131,12 @@ function unplannable(plan: Record<string, unknown>): string | null {
   items.push(...((plan.online as unknown[] | undefined) ?? []));
   if (!items.length) return "no items";
   if (!items.every(isObject)) return "an item is not an object";
-  if (!((plan.meals as unknown[] | undefined) ?? []).every(isObject)) return "a meal is not an object";
+  for (const meal of (plan.meals as unknown[] | undefined) ?? []) {
+    if (!isObject(meal)) return "a meal is not an object";
+    for (const key of ["how", "uses"]) {
+      if (meal[key] && !Array.isArray(meal[key])) return `a meal's ${key} is not a list`;
+    }
+  }
   return null;
 }
 

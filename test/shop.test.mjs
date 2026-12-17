@@ -98,6 +98,8 @@ test("a plan the page cannot draw is refused, not stored (#23)", { skip }, async
     { stops: [{ aisle: "Aisle 1", items: [item] }], online: "nope" },
     { stops: [], online: [null] },
     { stops: [{ aisle: "Aisle 1", items: [item] }], meals: {} },
+    { stops: [{ aisle: "Aisle 1", items: [item] }], meals: [{ name: "Soup", how: "simmer" }] },
+    { stops: [{ aisle: "Aisle 1", items: [item] }], meals: [{ name: "Soup", uses: "rice" }] },
   ];
   for (const plan of bad) {
     const key = newKey();
