@@ -229,6 +229,17 @@
     update();
   }
 
+  // A store photo that will not load (gone from the CDN, a size that 404s)
+  // becomes the plain tile an item without a photo gets, so there is no
+  // broken-image icon and nothing to tap (#22). Image errors do not bubble.
+  app.addEventListener("error", (e) => {
+    const thumb = e.target.tagName === "IMG" && e.target.closest(".thumb");
+    if (!thumb) return;
+    const blank = document.createElement("span");
+    blank.className = "thumb none";
+    blank.setAttribute("aria-hidden", "true");
+    thumb.replaceWith(blank);
+  }, true);
   const zoom = document.getElementById("zoom");
   zoom.addEventListener("click", () => { zoom.hidden = true; zoom.querySelector("img").removeAttribute("src"); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") zoom.hidden = true; });
