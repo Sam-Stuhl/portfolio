@@ -57,7 +57,13 @@ site. If a section goes missing from the page, check the build log first.
 
 ## Design
 
-The page mirrors the compiled PDF, so the two read as the same document:
+The private app pages (`/shop` now, `/today` the next time its look changes) follow
+`DESIGN.md` at the repo root: tokens in the DESIGN.md spec, started from the Uber brand file
+in claude-config's design-direction skill. Change `DESIGN.md` first, then the page's CSS
+variables; lint it with `npx -y @google/design.md@0.5.0 lint DESIGN.md`. The résumé is not
+covered by it:
+
+The résumé page mirrors the compiled PDF, so the two read as the same document:
 serif, small-caps headings with rules, dates right-aligned. The approved
 reference is committed at `docs/prototype-pdf-mirror.html`; a visual change
 should be checked against it.
